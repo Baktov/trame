@@ -26,6 +26,7 @@ Dépôt public : https://github.com/Baktov/trame — licence MIT.
 7. Finition et publication sur foundryvtt.com.
 
 ## État
+- Version 0.1.0 publiée sur GitHub le 2026-11-28 (étapes 0 à 6).
 - Étape 0 faite (2026-11-27).
 - Étape 1 faite (2026-11-27) : type de page `trame.board` (`src/board-data.js`), fiche de page
   avec bouton « Ouvrir le schéma » (`src/board-page-sheet.js`), fenêtre Excalidraw
