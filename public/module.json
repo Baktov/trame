@@ -4,7 +4,7 @@
   "description": "Collaborative boards and mind maps for Foundry VTT, based on Excalidraw. Players and GM create their own boards, share them read-only or editable, and drop Foundry documents on them.",
   "version": "0.1.0",
   "compatibility": {
-    "minimum": "13",
+    "minimum": "14",
     "verified": "14"
   },
   "authors": [

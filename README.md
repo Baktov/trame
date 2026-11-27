@@ -18,7 +18,7 @@ Foundry data folder, export.
 
 ## Compatibility
 
-Foundry VTT v13 and v14. System agnostic.
+Foundry VTT v14. System agnostic.
 
 ## Development
 

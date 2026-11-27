@@ -4,7 +4,7 @@ Schémas et cartes mentales collaboratifs dans Foundry VTT, basés sur Excalidra
 Dépôt public : https://github.com/Baktov/trame — licence MIT.
 
 ## Décisions
-- Foundry v13 et v14 (`compatibility.minimum` 13, `verified` 14). Foundry v14 installé sur le PC
+- Foundry v14 seulement (`compatibility.minimum` et `verified` 14 ; v13 abandonnée le 2026-11-27). Foundry v14 installé sur le PC
   (`C:\Program Files\Foundry Virtual Tabletop`, données dans `%LOCALAPPDATA%\FoundryVTT`).
 - Excalidraw embarqué via npm (`@excalidraw/excalidraw`), React, assemblé par Vite.
 - Un schéma = un journal Foundry avec un type de page propre au module ; droits natifs :
