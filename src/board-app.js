@@ -51,6 +51,12 @@ export class BoardApp extends ApplicationV2 {
   /** API d'Excalidraw, une fois l'éditeur monté. */
   #api = null;
 
+  /** L'utilisateur peut-il modifier le schéma (au dernier affichage) ? */
+  #canEdit = false;
+
+  /** Crochets Foundry posés pendant que la fenêtre est ouverte : [nom, id]. */
+  #hooks = [];
+
   constructor(options) {
     super({ ...options, id: `${MODULE_ID}-board-${options.page.id}` });
     this.page = options.page;
@@ -72,14 +78,39 @@ export class BoardApp extends ApplicationV2 {
     mount.className = "trame-board-mount";
     content.replaceChildren(mount);
     this.#root = createRoot(mount);
-    this.#root.render(createElement(BoardEditor, {
+    this.#renderEditor();
+    this.#watchPermissions();
+  }
+
+  /** (Re)dessine l'éditeur avec les droits actuels de l'utilisateur. */
+  #renderEditor() {
+    this.#canEdit = this.page.canUserModify(game.user, "update");
+    this.#root?.render(createElement(BoardEditor, {
       page: this.page,
-      canEdit: this.page.canUserModify(game.user, "update"),
+      canEdit: this.#canEdit,
       langCode: LANG_CODES[game.i18n.lang] ?? "en",
       theme: currentTheme(),
       registerFlush: (flush) => { this.#flush = flush; },
       registerApi: (api) => { this.#api = api; },
     }));
+  }
+
+  /**
+   * Suit les changements de droits pendant que la fenêtre est ouverte : passage en lecture seule
+   * ou en écriture, fermeture si l'accès est retiré ou le schéma supprimé.
+   */
+  #watchPermissions() {
+    const entry = this.page.parent;
+    const onUpdate = (doc, changes) => {
+      if (doc !== entry || !("ownership" in changes)) return;
+      if (!this.page.visible) {
+        ui.notifications.info("TRAME.AccessRemoved", { localize: true });
+        this.close({ trameNoSave: true });
+      } else if (this.page.canUserModify(game.user, "update") !== this.#canEdit) this.#renderEditor();
+    };
+    const onDelete = (doc) => { if (doc === entry) this.close({ trameNoSave: true }); };
+    this.#hooks = [["updateJournalEntry", Hooks.on("updateJournalEntry", onUpdate)],
+      ["deleteJournalEntry", Hooks.on("deleteJournalEntry", onDelete)]];
   }
 
   /**
@@ -93,8 +124,8 @@ export class BoardApp extends ApplicationV2 {
   }
 
   /** @override */
-  async close(options) {
-    await this.#flush?.();
+  async close(options = {}) {
+    if (!options.trameNoSave && this.#canEdit) await this.#flush?.();
     return super.close(options);
   }
 
@@ -105,6 +136,8 @@ export class BoardApp extends ApplicationV2 {
     this.#root = null;
     this.#flush = null;
     this.#api = null;
+    for (const [hook, id] of this.#hooks) Hooks.off(hook, id);
+    this.#hooks = [];
     BoardApp.#instances.delete(this.page.uuid);
   }
 }

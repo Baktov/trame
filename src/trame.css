@@ -36,6 +36,72 @@
 }
 
 /* Bouton « Nouveau schéma » de l'onglet Journaux. */
-.directory-header .header-actions .trame-create {
+.directory-header .header-actions .trame-open-list {
   flex-basis: 100%;
+}
+
+/* Liste des schémas. */
+.trame-boards .window-content {
+  padding: 0.75rem;
+  overflow-y: auto;
+}
+.trame-boards-content {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+.trame-boards-content h3 {
+  margin: 0 0 0.25rem;
+  font-size: var(--font-size-16, 1rem);
+  font-weight: bold;
+  border-bottom: 1px solid var(--color-border, #666);
+}
+.trame-board-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.trame-board-row {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.25rem 0.25rem;
+  border-radius: 4px;
+}
+.trame-board-row:hover {
+  background: rgba(127, 127, 127, 0.15);
+}
+.trame-share-icon {
+  width: 1.25rem;
+  text-align: center;
+  opacity: 0.8;
+}
+.trame-board-name {
+  flex: 1;
+  cursor: pointer;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.trame-board-owner {
+  font-size: 0.85em;
+  opacity: 0.7;
+}
+.trame-board-ro {
+  opacity: 0.6;
+}
+.trame-board-actions {
+  display: flex;
+  gap: 0.25rem;
+}
+.trame-board-actions button.icon {
+  width: 1.75rem;
+  height: 1.75rem;
+  min-height: 0;
+  padding: 0;
+}
+.trame-empty {
+  opacity: 0.7;
+  font-style: italic;
+  margin: 0.25rem 0;
 }

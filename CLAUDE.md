@@ -31,6 +31,13 @@ Dépôt public : https://github.com/Baktov/trame — licence MIT.
   (`src/board-app.js` + `src/BoardEditor.jsx`), bouton « Nouveau schéma » dans l'onglet Journaux,
   enregistrement 1 s après la dernière modification et à la fermeture, lecture seule sans droit
   de modification. Excalidraw chargé seulement à l'ouverture d'un schéma (`src/open-board.js`).
+- Étape 2 faite (2026-11-27) : `src/boards.js` (création, partage, renommage, suppression,
+  relais du MJ par socket, garde-fous), `src/boards-app.js` (liste « Mes schémas / Partagés avec
+  moi », pour le MJ « Schémas des joueurs »), `src/share-app.js` (partage : tous les joueurs +
+  exceptions par joueur). Bouton « Schémas » dans l'onglet Journaux pour tout le monde. Créateur
+  dans `flags.trame.creator` (absent = schéma du MJ) ; schémas rangés dans le dossier
+  « Schémas (Trame) » (drapeau `flags.trame.boards`). La fenêtre d'un schéma suit les changements
+  de droits en direct (lecture seule, fermeture si accès retiré ou schéma supprimé).
 
 ## Points d'attention (Excalidraw dans Foundry)
 - Clavier : le conteneur `.excalidraw` porte `data-keyboard-focus` (Foundry ignore alors le
@@ -43,6 +50,16 @@ Dépôt public : https://github.com/Baktov/trame — licence MIT.
 - `overrides` dans `package.json` (lodash-es, katex, nanoid) : corrigent les failles des
   dépendances de l'import Mermaid d'Excalidraw. À revoir à chaque mise à jour d'Excalidraw.
 - Avis « unload is not allowed » dans la console : vient d'Excalidraw, sans effet.
+
+## Points d'attention (droits et partage)
+- Lecture = OBSERVER, écriture = OWNER, posés sur le journal (la page hérite). Un joueur en
+  écriture est « propriétaire » pour Foundry : les crochets `preDeleteJournalEntry` et
+  `preUpdateJournalEntry` l'empêchent de supprimer, renommer ou changer les droits (côté client).
+- Changer les droits : remplacer l'objet entier avec `_replace(ownership)` (comme la fenêtre de
+  droits de Foundry). `_del` sur une clé d'`ownership` est refusé par Foundry v14.
+- Les demandes des joueurs (créer, partager, supprimer sans droit) passent par le MJ actif
+  (`game.user.isActiveGM`), socket `module.trame`. Sans MJ connecté : message « un MJ doit être
+  connecté ».
 
 ## Organisation
 - `public/` est copié dans `dist/` (manifeste, traductions) ; `dist/` est le module.

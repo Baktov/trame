@@ -44,6 +44,11 @@ export function BoardEditor({ page, canEdit, langCode, theme, registerFlush, reg
     timerRef.current = null;
     const pending = pendingRef.current;
     if (!pending) return;
+    // Plus le droit d'écrire (partage retiré) ou schéma supprimé : rien à enregistrer.
+    if (!page.parent?.collection?.has(page.parent.id) || !page.canUserModify(game.user, "update")) {
+      pendingRef.current = null;
+      return;
+    }
     pendingRef.current = null;
     const { elements, files, viewBackgroundColor, signature } = pending;
     // Seules les images encore utilisées par un élément sont gardées.
