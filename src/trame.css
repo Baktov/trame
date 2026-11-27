@@ -21,6 +21,15 @@
   line-height: normal;
 }
 
+/* Liste des présents (en haut à droite) : Excalidraw affiche autant de pastilles que sa largeur
+   le permet (38 px chacune) ; à côté du bouton Bibliothèque elle serait réduite à « +N ». */
+.trame-board .excalidraw .UserList__wrapper {
+  min-width: calc(38px * 4);
+}
+.trame-board .excalidraw .UserList {
+  justify-content: flex-end;
+}
+
 /* Fiche de la page dans le journal. */
 .trame-page-content {
   display: flex;

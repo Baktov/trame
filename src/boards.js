@@ -1,4 +1,5 @@
-import { BOARD_TYPE, MODULE_ID } from "./constants.js";
+import { receiveCollab } from "./collab-bus.js";
+import { BOARD_TYPE, MODULE_ID, SOCKET } from "./constants.js";
 
 /**
  * Gestion des schémas : un schéma = un journal qui contient une page de type « trame.board ».
@@ -17,7 +18,6 @@ import { BOARD_TYPE, MODULE_ID } from "./constants.js";
 const LEVELS = CONST.DOCUMENT_OWNERSHIP_LEVELS;
 export const SHARE_LEVELS = { none: LEVELS.NONE, read: LEVELS.OBSERVER, write: LEVELS.OWNER };
 
-const SOCKET = `module.${MODULE_ID}`;
 const REQUEST_TIMEOUT = 10000;
 
 /* -------------------------------------------- */
@@ -231,7 +231,8 @@ function requestGM(action, data) {
 
 export function registerSocket() {
   game.socket.on(SOCKET, (message) => {
-    if (message.type === "request") handleRequest(message);
+    if (message.type === "collab") receiveCollab(message);
+    else if (message.type === "request") handleRequest(message);
     else if (message.type === "response" && message.userId === game.user.id) {
       pending.get(message.requestId)?.(message.result);
       pending.delete(message.requestId);

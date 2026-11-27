@@ -4,6 +4,7 @@ import { BoardData } from "./board-data.js";
 import { BoardPageSheet } from "./board-page-sheet.js";
 import { BoardsApp, registerBoardsAppHooks } from "./boards-app.js";
 import { createBoard, registerGuards, registerSocket, shareBoard } from "./boards.js";
+import { registerCollabHooks } from "./collab-bus.js";
 import { BOARD_TYPE, MODULE_ID } from "./constants.js";
 import { openBoard } from "./open-board.js";
 
@@ -19,6 +20,7 @@ Hooks.once("init", () => {
   });
   registerGuards();
   registerBoardsAppHooks();
+  registerCollabHooks();
   game.modules.get(MODULE_ID).api = { openBoard, createBoard, shareBoard, openList: () => BoardsApp.open() };
 });
 

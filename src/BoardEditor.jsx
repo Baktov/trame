@@ -1,92 +1,25 @@
 import { useCallback, useEffect, useMemo, useRef } from "react";
 import { Excalidraw } from "@excalidraw/excalidraw";
 import "@excalidraw/excalidraw/index.css";
-import { SAVE_DELAY } from "./constants.js";
-
-/** Somme des versions des éléments : change à chaque modification réelle de la scène. */
-function sceneSignature(elements) {
-  let sum = elements.length;
-  for (const el of elements) sum += el.version;
-  return sum;
-}
 
 /**
  * Éditeur Excalidraw d'une page « schéma ».
  * @param {object} props
- * @param {JournalEntryPage} props.page   La page de journal qui stocke le schéma.
+ * @param {import("./board-session.js").BoardSession} props.session  Session de collaboration
+ *   (enregistrement, temps réel).
  * @param {boolean} props.canEdit         L'utilisateur peut-il modifier le schéma ?
  * @param {string} props.langCode         Langue d'Excalidraw (ex. « fr-FR »).
  * @param {"light"|"dark"} props.theme    Thème d'Excalidraw.
- * @param {(flush: () => Promise<void>) => void} props.registerFlush  Donne à la fenêtre de quoi
- *   enregistrer tout de suite (à la fermeture).
  * @param {(api: object) => void} props.registerApi  Donne à la fenêtre l'API d'Excalidraw.
  */
-export function BoardEditor({ page, canEdit, langCode, theme, registerFlush, registerApi }) {
-  const apiRef = useRef(null);
-  const timerRef = useRef(null);
-  const savedSignatureRef = useRef(null);
-  const pendingRef = useRef(null);
-
+export function BoardEditor({ session, canEdit, langCode, theme, registerApi }) {
   // Données de départ lues une seule fois : ensuite Excalidraw est la référence.
-  const initialData = useMemo(() => {
-    const { elements, files, viewBackgroundColor } = page.system;
-    savedSignatureRef.current = sceneSignature(elements);
-    return {
-      elements: foundry.utils.deepClone(elements),
-      files: foundry.utils.deepClone(files),
-      appState: { viewBackgroundColor },
-      scrollToContent: true,
-    };
-  }, [page]);
+  const initialData = useMemo(() => session.initialData(), [session]);
 
-  const save = useCallback(async () => {
-    clearTimeout(timerRef.current);
-    timerRef.current = null;
-    const pending = pendingRef.current;
-    if (!pending) return;
-    // Plus le droit d'écrire (partage retiré) ou schéma supprimé : rien à enregistrer.
-    if (!page.parent?.collection?.has(page.parent.id) || !page.canUserModify(game.user, "update")) {
-      pendingRef.current = null;
-      return;
-    }
-    pendingRef.current = null;
-    const { elements, files, viewBackgroundColor, signature } = pending;
-    // Seules les images encore utilisées par un élément sont gardées.
-    const used = new Set(elements.filter((e) => e.fileId && !e.isDeleted).map((e) => e.fileId));
-    const keptFiles = Object.fromEntries(Object.entries(files).filter(([id]) => used.has(id)));
-    try {
-      await page.update({
-        "system.elements": elements,
-        "system.files": keptFiles,
-        "system.viewBackgroundColor": viewBackgroundColor,
-      }, { diff: false, trameEditor: true });
-      savedSignatureRef.current = signature;
-    } catch (err) {
-      console.error("trame | échec de l'enregistrement du schéma", err);
-      ui.notifications.error("TRAME.SaveFailed", { localize: true });
-    }
-  }, [page]);
-
-  useEffect(() => {
-    registerFlush(save);
-    return () => clearTimeout(timerRef.current);
-  }, [registerFlush, save]);
-
-  const onChange = useCallback((elements, appState, files) => {
-    if (!canEdit) return;
-    const signature = sceneSignature(elements);
-    const bgChanged = appState.viewBackgroundColor !== (pendingRef.current?.viewBackgroundColor
-      ?? page.system.viewBackgroundColor);
-    if (signature === savedSignatureRef.current && !bgChanged && !pendingRef.current) return;
-    pendingRef.current = {
-      elements: elements.map((e) => ({ ...e })),
-      files,
-      viewBackgroundColor: appState.viewBackgroundColor,
-      signature,
-    };
-    clearTimeout(timerRef.current);
-    timerRef.current = setTimeout(save, SAVE_DELAY);
-  }, [canEdit, page, save]);
+  const onApi = useCallback((api) => {
+    session.attach(api);
+    registerApi(api);
+  }, [session, registerApi]);
 
   // Les touches tapées dans le schéma ne doivent pas déclencher les raccourcis de Foundry
   // (Échap fermerait la fenêtre, Espace mettrait la partie en pause...). Deux protections :
@@ -111,9 +44,11 @@ export function BoardEditor({ page, canEdit, langCode, theme, registerFlush, reg
   return (
     <div ref={rootRef} className="trame-board" onKeyDown={stopKeys} onPointerDownCapture={focusEditor}>
       <Excalidraw
-        excalidrawAPI={(api) => { apiRef.current = api; registerApi(api); }}
+        excalidrawAPI={onApi}
         initialData={initialData}
-        onChange={onChange}
+        onChange={session.onChange}
+        onPointerUpdate={session.onPointerUpdate}
+        isCollaborating
         autoFocus
         viewModeEnabled={!canEdit}
         langCode={langCode}

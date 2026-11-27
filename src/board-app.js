@@ -1,6 +1,7 @@
 import { createElement } from "react";
 import { createRoot } from "react-dom/client";
 import { BoardEditor } from "./BoardEditor.jsx";
+import { BoardSession } from "./board-session.js";
 import { MODULE_ID } from "./constants.js";
 
 const { ApplicationV2 } = foundry.applications.api;
@@ -45,8 +46,8 @@ export class BoardApp extends ApplicationV2 {
   /** @type {import("react-dom/client").Root|null} */
   #root = null;
 
-  /** @type {(() => Promise<void>)|null} */
-  #flush = null;
+  /** Session de collaboration (enregistrement, temps réel). */
+  #session = null;
 
   /** API d'Excalidraw, une fois l'éditeur monté. */
   #api = null;
@@ -78,6 +79,7 @@ export class BoardApp extends ApplicationV2 {
     mount.className = "trame-board-mount";
     content.replaceChildren(mount);
     this.#root = createRoot(mount);
+    this.#session = new BoardSession(this.page);
     this.#renderEditor();
     this.#watchPermissions();
   }
@@ -86,11 +88,10 @@ export class BoardApp extends ApplicationV2 {
   #renderEditor() {
     this.#canEdit = this.page.canUserModify(game.user, "update");
     this.#root?.render(createElement(BoardEditor, {
-      page: this.page,
+      session: this.#session,
       canEdit: this.#canEdit,
       langCode: LANG_CODES[game.i18n.lang] ?? "en",
       theme: currentTheme(),
-      registerFlush: (flush) => { this.#flush = flush; },
       registerApi: (api) => { this.#api = api; },
     }));
   }
@@ -125,7 +126,7 @@ export class BoardApp extends ApplicationV2 {
 
   /** @override */
   async close(options = {}) {
-    if (!options.trameNoSave && this.#canEdit) await this.#flush?.();
+    await this.#session?.close({ save: !options.trameNoSave });
     return super.close(options);
   }
 
@@ -134,7 +135,8 @@ export class BoardApp extends ApplicationV2 {
     super._onClose(options);
     this.#root?.unmount();
     this.#root = null;
-    this.#flush = null;
+    this.#session?.close({ save: false });
+    this.#session = null;
     this.#api = null;
     for (const [hook, id] of this.#hooks) Hooks.off(hook, id);
     this.#hooks = [];

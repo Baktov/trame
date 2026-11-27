@@ -11,7 +11,8 @@ Dépôt public : https://github.com/Baktov/trame — licence MIT.
   aucun accès / Observateur = lecture / Propriétaire = écriture.
 - Les réglages de droits demandés par un joueur passent par un relais du MJ (socket).
 - Temps réel : diffusion par le socket du module, fusion par version d'élément d'Excalidraw,
-  enregistrement en base par un seul client (MJ).
+  enregistrement en base par un seul client : le « meneur », celui des présents qui peut modifier
+  et dont l'identifiant est le plus petit (et non le MJ, qui n'a pas forcément le schéma ouvert).
 - Première version publique = étapes 0 à 4.
 
 ## Étapes
@@ -38,6 +39,11 @@ Dépôt public : https://github.com/Baktov/trame — licence MIT.
   dans `flags.trame.creator` (absent = schéma du MJ) ; schémas rangés dans le dossier
   « Schémas (Trame) » (drapeau `flags.trame.boards`). La fenêtre d'un schéma suit les changements
   de droits en direct (lecture seule, fermeture si accès retiré ou schéma supprimé).
+- Étape 3 faite (2026-11-27) : `src/board-session.js` (une session par fenêtre ouverte : envoi des
+  éléments modifiés, fusion avec `reconcileElements`, présence, curseurs, sélections, pointeur
+  laser, enregistrement par le meneur), `src/collab-bus.js` (aiguillage des messages, dans le
+  paquet principal). Messages `type: "collab"` : hello, here (réponse avec la scène complète),
+  elements, pointer, bye. Déconnexion détectée par le crochet `userConnected`.
 
 ## Points d'attention (Excalidraw dans Foundry)
 - Clavier : le conteneur `.excalidraw` porte `data-keyboard-focus` (Foundry ignore alors le
@@ -50,6 +56,19 @@ Dépôt public : https://github.com/Baktov/trame — licence MIT.
 - `overrides` dans `package.json` (lodash-es, katex, nanoid) : corrigent les failles des
   dépendances de l'import Mermaid d'Excalidraw. À revoir à chaque mise à jour d'Excalidraw.
 - Avis « unload is not allowed » dans la console : vient d'Excalidraw, sans effet.
+
+## Points d'attention (temps réel)
+- Seuls les éléments dont la version a changé sont envoyés (`knownVersions`) ; ce qui est reçu y
+  est noté aussi, sinon il serait renvoyé en écho. Les mises à jour reçues passent par
+  `updateScene` avec `CaptureUpdateAction.NEVER` (hors de l'historique d'annulation local).
+- Les éléments supprimés restent en base 24 h (`DELETED_TTL`) pour la fusion, puis sont oubliés.
+- Un enregistrement fait par un autre client (`updateJournalEntryPage`) est aussi fusionné, au cas
+  où un message du socket se serait perdu ; l'option `trameSignature` indique ce qui a été
+  enregistré.
+- Les modifications reçues d'un utilisateur sans droit d'écriture sont ignorées (côté client).
+- Les images (dataURL) passent par le socket : lourd pour de grosses images, à revoir à l'étape 6.
+- Liste des présents : Excalidraw calcule le nombre de pastilles d'après la largeur ; largeur
+  minimale forcée dans `trame.css`, sinon réduite à « +N » à côté du bouton Bibliothèque.
 
 ## Points d'attention (droits et partage)
 - Lecture = OBSERVER, écriture = OWNER, posés sur le journal (la page hérite). Un joueur en
@@ -72,6 +91,8 @@ Dépôt public : https://github.com/Baktov/trame — licence MIT.
   `node main.mjs --dataPath="C:/Users/baktov/AppData/Local/FoundryVTT" --noupdate`.
   Pour l'arrêter, tuer le processus `node` dont la ligne de commande contient `main.mjs`
   (sinon le dossier de données reste verrouillé).
+  Avec Playwright : un joueur dans un contexte de navigateur séparé (`browser.newContext`), page
+  `/join`, champ `#join-username` (texte en v14, pas une liste).
   Adresse : https://localhost:30000 (certificat `*.fvtt.fr` → avertissement à passer dans le
   navigateur). Le manifeste est lu au démarrage du serveur : le relancer après un changement de
   `module.json`. Les styles des modules sont chargés par `@import ... layer(modules)`.
