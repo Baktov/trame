@@ -48,6 +48,13 @@ Dépôt public : https://github.com/Baktov/trame — licence MIT.
   devient une carte groupée (rectangle aux couleurs du type, image, nom, type) ; le rectangle porte
   le lien `@UUID[uuid]{nom}` et `customData.trame.uuid`. Clic sur l'icône de lien (`onLinkOpen`) :
   fiche, journal à la bonne page, vue de la scène, ou autre schéma. Sans droit : message.
+- Étape 5 faite (2026-11-27) : `src/layout.js` + `src/LayoutMenu.jsx`. Bouton « Réorganiser » en
+  haut à droite (si on peut modifier) : arbre vertical, arbre horizontal (dagre 3.1.3, chargé à la
+  demande), carte mentale (calcul maison : branches à droite et à gauche de la racine). Nœud =
+  groupe (carte) ou forme avec son texte ; arête = flèche accrochée des deux côtés. Portée : un
+  élément sélectionné → tout ce qui lui est relié, lui restant en place ; plusieurs → eux seuls ;
+  aucun → tout le schéma. La racine de chaque ensemble reste en place ; flèches redessinées en
+  ligne droite ; une seule modification (Ctrl+Z l'annule) ; vue recadrée sans zoomer plus.
 
 ## Points d'attention (Excalidraw dans Foundry)
 - Clavier : le conteneur `.excalidraw` porte `data-keyboard-focus` (Foundry ignore alors le
@@ -93,6 +100,16 @@ Dépôt public : https://github.com/Baktov/trame — licence MIT.
   Limite : les vraies données restent lisibles dans la base par un joueur qui fouille la console.
 - Rôle des éléments d'une carte dans `customData.trame.role` (frame, name, type, image) ; le cadre
   porte `customData.trame.uuid`.
+
+## Points d'attention (réorganisation)
+- Les éléments déplacés passent par `newElementWith` (nouvelle version) : ils partent aux autres
+  et sont enregistrés comme une modification normale.
+- Carte masquée déplacée par un joueur qui ne la voit pas : `#toShared` partage la nouvelle
+  position (x, y, version) avec le contenu d'origine, jamais le contenu masqué.
+- Les flèches coudées (`elbowed`) deviennent droites. La rotation des éléments est ignorée pour
+  les boîtes englobantes.
+- Dépendances récentes : ne pas prendre une version publiée depuis moins de deux semaines
+  (dagre 3.1.4 avait 3 jours : 3.1.3 retenue, version exacte dans `package.json`).
 
 ## Points d'attention (droits et partage)
 - Lecture = OBSERVER, écriture = OWNER, posés sur le journal (la page hérite). Un joueur en

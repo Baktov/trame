@@ -86,7 +86,16 @@ export class BoardSession {
 
   /** Version partagée d'un élément (l'élément d'origine s'il est masqué chez cet utilisateur). */
   #toShared(el) {
-    return this.originals.get(el.id) ?? el;
+    const original = this.originals.get(el.id);
+    if (!original) return el;
+    // Carte masquée déplacée ici (réorganisation automatique) : on partage la nouvelle position,
+    // jamais le contenu masqué.
+    if (el.version > original.version) {
+      const moved = { ...original, x: el.x, y: el.y, version: el.version, versionNonce: el.versionNonce, updated: el.updated };
+      this.originals.set(el.id, moved);
+      return moved;
+    }
+    return original;
   }
 
   /** Les droits sur un document ont changé : masque ou démasque les cartes concernées. */
@@ -194,8 +203,8 @@ export class BoardSession {
     const background = this.api.getAppState().viewBackgroundColor;
     const bgChanged = background !== this.background;
     for (const el of changed) this.knownVersions.set(el.id, el.version);
-    // Une carte masquée n'est jamais renvoyée : ce joueur n'en a que la version masquée.
-    const elements = changed.filter((el) => !this.originals.has(el.id));
+    // Une carte masquée est renvoyée avec son contenu d'origine (seule sa position peut changer).
+    const elements = changed.map((el) => this.#toShared(el));
     this.background = background;
     if (!this.peers.size || (!elements.length && !bgChanged)) return;
     const files = this.#filesFor(elements, true);

@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef } from "react";
 import { Excalidraw } from "@excalidraw/excalidraw";
 import "@excalidraw/excalidraw/index.css";
 import { dropDocument, foundryDragData, onLinkOpen } from "./drop.js";
+import { LayoutMenu } from "./LayoutMenu.jsx";
 
 /**
  * Éditeur Excalidraw d'une page « schéma ».
@@ -60,6 +61,12 @@ export function BoardEditor({ session, canEdit, langCode, theme, registerApi }) 
     if (canEdit && apiRef.current) dropDocument(apiRef.current, data, event);
   }, [canEdit]);
 
+  // Bouton « Réorganiser » en haut à droite, pour qui peut modifier.
+  const getApi = useCallback(() => apiRef.current, []);
+  const renderTopRightUI = useCallback(
+    (isMobile, appState) => (canEdit && !appState.viewModeEnabled ? <LayoutMenu getApi={getApi} /> : null),
+    [canEdit, getApi]);
+
   return (
     <div ref={rootRef} className="trame-board" onKeyDown={stopKeys} onPointerDownCapture={focusEditor}
       onDragOverCapture={onDragOver} onDropCapture={onDrop}>
@@ -69,6 +76,7 @@ export function BoardEditor({ session, canEdit, langCode, theme, registerApi }) 
         onChange={session.onChange}
         onPointerUpdate={session.onPointerUpdate}
         onLinkOpen={onLinkOpen}
+        renderTopRightUI={renderTopRightUI}
         isCollaborating
         autoFocus
         viewModeEnabled={!canEdit}

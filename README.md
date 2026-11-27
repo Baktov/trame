@@ -18,8 +18,10 @@ Collaborative boards and mind maps for [Foundry VTT](https://foundryvtt.com), ba
   "Hidden element"); they reveal themselves live when the GM grants access.
 - Excalidraw is bundled in the module: no external service.
 
-Later: automatic layout of linked elements (tree, radial mind map), image storage in the
-Foundry data folder, export.
+- Arrange button: automatically lays out elements linked by arrows as a vertical tree, a
+  horizontal tree or a mind map (whole board, or around the selected element). Ctrl+Z undoes it.
+
+Later: image storage in the Foundry data folder, import / export.
 
 ## Compatibility
 
@@ -35,7 +37,7 @@ pwsh scripts/lier-foundry.ps1   # Windows: links dist/ into Foundry's modules fo
 
 ## License
 
-MIT. Excalidraw is © Excalidraw, MIT License.
+MIT. Excalidraw is © Excalidraw, MIT License. dagre is © Chris Pettitt, MIT License.
 
 ---
 

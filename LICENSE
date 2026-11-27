@@ -24,3 +24,6 @@ SOFTWARE.
 
 Trame bundles Excalidraw (https://github.com/excalidraw/excalidraw),
 Copyright (c) 2020 Excalidraw, released under the MIT License.
+
+Trame bundles dagre (https://github.com/dagrejs/dagre),
+Copyright (c) 2012-2014 Chris Pettitt, released under the MIT License.

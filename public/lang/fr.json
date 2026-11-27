@@ -44,7 +44,17 @@
     "GMNoAnswer": "Trame : le MJ n'a pas répondu.",
     "RequestRefused": "Trame : demande refusée.",
     "OnlyCreator": "Trame : seuls le créateur du schéma et le MJ peuvent faire cela.",
-    "AccessRemoved": "Trame : vous n'avez plus accès à ce schéma."
+    "AccessRemoved": "Trame : vous n'avez plus accès à ce schéma.",
+    "Layout": {
+      "Button": "Réorganiser",
+      "Hint": "Ranger automatiquement les éléments reliés par des flèches",
+      "tree-down": "Arbre vertical",
+      "tree-right": "Arbre horizontal",
+      "mindmap": "Carte mentale",
+      "Help": "Un élément sélectionné : tout ce qui lui est relié se range autour de lui. Plusieurs : seulement eux. Aucun : tout le schéma. Ctrl+Z pour annuler.",
+      "NothingToDo": "Trame : aucun élément relié par des flèches à réorganiser.",
+      "Failed": "Trame : la réorganisation a échoué."
+    }
   },
   "TYPES": {
     "JournalEntryPage": {
