@@ -50,6 +50,13 @@
 }
 
 /* Liste des schémas. */
+.trame-boards-buttons {
+  display: flex;
+  gap: 0.5rem;
+}
+.trame-boards-buttons button {
+  flex: 1;
+}
 .trame-boards .window-content {
   padding: 0.75rem;
   overflow-y: auto;

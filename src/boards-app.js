@@ -5,6 +5,7 @@ import {
 } from "./boards.js";
 import { openBoard } from "./open-board.js";
 import { ShareApp } from "./share-app.js";
+import { exportBoard, importBoard } from "./transfer.js";
 
 const { ApplicationV2, DialogV2 } = foundry.applications.api;
 
@@ -44,6 +45,8 @@ export class BoardsApp extends ApplicationV2 {
       share: BoardsApp.#onShare,
       rename: BoardsApp.#onRename,
       delete: BoardsApp.#onDelete,
+      export: BoardsApp.#onExport,
+      import: BoardsApp.#onImport,
     },
   };
 
@@ -64,6 +67,7 @@ export class BoardsApp extends ApplicationV2 {
       <span class="trame-board-actions">
         ${manage ? button("share", "fa-solid fa-share-nodes", game.i18n.localize("TRAME.Share")) : ""}
         ${manage ? button("rename", "fa-solid fa-i-cursor", game.i18n.localize("TRAME.Rename")) : ""}
+        ${button("export", "fa-solid fa-file-export", game.i18n.localize("TRAME.Export"))}
         ${manage ? button("delete", "fa-solid fa-trash", game.i18n.localize("TRAME.Delete")) : ""}
       </span>
     </li>`;
@@ -84,9 +88,14 @@ export class BoardsApp extends ApplicationV2 {
     const div = document.createElement("div");
     div.className = "trame-boards-content";
     div.innerHTML = `
-      <button type="button" class="trame-new" data-action="create">
-        <i class="fa-solid fa-plus" inert></i><span>${game.i18n.localize("TRAME.NewBoard")}</span>
-      </button>
+      <div class="trame-boards-buttons">
+        <button type="button" class="trame-new" data-action="create">
+          <i class="fa-solid fa-plus" inert></i><span>${game.i18n.localize("TRAME.NewBoard")}</span>
+        </button>
+        <button type="button" class="trame-import" data-action="import" data-tooltip="${game.i18n.localize("TRAME.ImportHint")}">
+          <i class="fa-solid fa-file-import" inert></i><span>${game.i18n.localize("TRAME.Import")}</span>
+        </button>
+      </div>
       ${this.#section("TRAME.MyBoards", mine, "TRAME.NoBoards")}
       ${this.#section(game.user.isGM ? "TRAME.PlayerBoards" : "TRAME.SharedWithMe", others, "TRAME.NoBoards")}`;
     return div;
@@ -141,6 +150,15 @@ export class BoardsApp extends ApplicationV2 {
       rejectClose: false,
     });
     if (result?.name?.trim()) await renameBoard(entry, result.name.trim());
+  }
+
+  static async #onExport(event, target) {
+    const entry = BoardsApp.#entry(target);
+    if (entry) await exportBoard(entry);
+  }
+
+  static async #onImport() {
+    await importBoard();
   }
 
   static async #onDelete(event, target) {

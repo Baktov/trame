@@ -54,6 +54,14 @@ export function BoardEditor({ session, canEdit, langCode, theme, registerApi }) 
     event.dataTransfer.dropEffect = canEdit ? "copy" : "none";
   }, [canEdit]);
   const onDrop = useCallback((event) => {
+    // Un fichier .excalidraw déposé remplacerait tout le schéma : on renvoie vers l'import.
+    const dropped = [...(event.dataTransfer?.files ?? [])];
+    if (dropped.some((f) => /\.excalidraw$/i.test(f.name))) {
+      event.preventDefault();
+      event.stopPropagation();
+      ui.notifications.info("TRAME.UseImport", { localize: true });
+      return;
+    }
     const data = foundryDragData(event);
     if (!data) return;
     event.preventDefault();
@@ -82,7 +90,7 @@ export function BoardEditor({ session, canEdit, langCode, theme, registerApi }) 
         viewModeEnabled={!canEdit}
         langCode={langCode}
         theme={theme}
-        UIOptions={{ canvasActions: { loadScene: false, saveToActiveFile: false } }}
+        UIOptions={{ canvasActions: { loadScene: false, saveToActiveFile: false, export: false } }}
       />
     </div>
   );

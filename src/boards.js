@@ -1,5 +1,6 @@
 import { receiveCollab } from "./collab-bus.js";
 import { BOARD_TYPE, MODULE_ID, SOCKET } from "./constants.js";
+import { RELAY_MAX, uploadImage } from "./files.js";
 
 /**
  * Gestion des schémas : un schéma = un journal qui contient une page de type « trame.board ».
@@ -186,6 +187,14 @@ async function handleRequest({ action, requestId, userId, data }) {
         await doShareBoard(entry, data.share);
         break;
       }
+      case "upload": {
+        // Image d'un schéma envoyée par un joueur qui n'a pas le droit d'envoyer des fichiers.
+        const entry = game.journal.get(data.entryId);
+        if (!isBoard(entry) || !entry.canUserModify(user, "update")) throw new Error("not allowed");
+        if (typeof data.dataURL !== "string" || data.dataURL.length > RELAY_MAX) throw new Error("image too large");
+        result = { path: await uploadImage(data.id, data.mimeType, data.dataURL) };
+        break;
+      }
       case "delete": {
         const entry = game.journal.get(data.entryId);
         if (!isBoard(entry) || !canManage(entry, user)) throw new Error("not allowed");
@@ -208,7 +217,7 @@ async function handleRequest({ action, requestId, userId, data }) {
 const pending = new Map();
 
 /** Envoie une demande au MJ actif et attend sa réponse. */
-function requestGM(action, data) {
+export function requestGM(action, data, timeout = REQUEST_TIMEOUT) {
   if (!game.users.activeGM) {
     ui.notifications.warn("TRAME.NeedGM", { localize: true });
     return Promise.resolve(null);
@@ -219,7 +228,7 @@ function requestGM(action, data) {
       pending.delete(requestId);
       ui.notifications.error("TRAME.GMNoAnswer", { localize: true });
       resolve(null);
-    }, REQUEST_TIMEOUT);
+    }, timeout);
     pending.set(requestId, (result) => {
       clearTimeout(timer);
       if (result?.error) ui.notifications.error("TRAME.RequestRefused", { localize: true });

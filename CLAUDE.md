@@ -55,6 +55,12 @@ Dépôt public : https://github.com/Baktov/trame — licence MIT.
   élément sélectionné → tout ce qui lui est relié, lui restant en place ; plusieurs → eux seuls ;
   aucun → tout le schéma. La racine de chaque ensemble reste en place ; flèches redessinées en
   ligne droite ; une seule modification (Ctrl+Z l'annule) ; vue recadrée sans zoomer plus.
+- Étape 6 faite (2026-11-28) : `src/files.js`, `src/transfer.js`. Image collée ou déposée →
+  fichier `worlds/<monde>/trame/<id Excalidraw>.<ext>` (FilePicker.upload), le schéma ne garde
+  que le chemin. Joueur sans `FILES_UPLOAD` : image réduite (webp, 1600 px) si plus de 700 Ko,
+  envoyée au MJ (demande « upload », 4 Mo au plus). Anciennes images intégrées : rangées par le MJ
+  actif à l'ouverture. Liste des schémas : « Importer » (fichier .excalidraw → nouveau schéma) et
+  « Exporter » (fichier .excalidraw autonome, images intégrées, cartes masquées pour un joueur).
 
 ## Points d'attention (Excalidraw dans Foundry)
 - Clavier : le conteneur `.excalidraw` porte `data-keyboard-focus` (Foundry ignore alors le
@@ -110,6 +116,18 @@ Dépôt public : https://github.com/Baktov/trame — licence MIT.
   les boîtes englobantes.
 - Dépendances récentes : ne pas prendre une version publiée depuis moins de deux semaines
   (dagre 3.1.4 avait 3 jours : 3.1.3 retenue, version exacte dans `package.json`).
+
+## Points d'attention (images en fichiers)
+- `addFiles` d'Excalidraw ignore un identifiant déjà connu : le passage data URL → chemin se fait
+  en modifiant l'objet fichier en place (`api.getFiles()[id].dataURL`), l'image chargée reste.
+- Une image en cours d'envoi ne part pas aux autres (`uploads`) ; elle part ensuite en chemin par
+  un message « files ». À l'enregistrement, on garde pour elle ce que la base a déjà ; la
+  fermeture attend la fin des envois.
+- SVG laissés intégrés (Excalidraw relit leur contenu comme du texte). GIF jamais réduits.
+- L'export JSON d'Excalidraw (menu) est désactivé : il garderait les chemins (fichier non
+  autonome). L'export en image (PNG, SVG) d'Excalidraw reste. Un .excalidraw déposé dans le schéma
+  est refusé (il remplacerait tout) : message vers « Importer ».
+- Les fichiers d'images ne sont pas supprimés quand l'image est retirée du schéma.
 
 ## Points d'attention (droits et partage)
 - Lecture = OBSERVER, écriture = OWNER, posés sur le journal (la page hérite). Un joueur en

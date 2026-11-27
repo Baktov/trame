@@ -54,7 +54,15 @@
       "Help": "Un élément sélectionné : tout ce qui lui est relié se range autour de lui. Plusieurs : seulement eux. Aucun : tout le schéma. Ctrl+Z pour annuler.",
       "NothingToDo": "Trame : aucun élément relié par des flèches à réorganiser.",
       "Failed": "Trame : la réorganisation a échoué."
-    }
+    },
+    "Export": "Exporter (.excalidraw)",
+    "Import": "Importer",
+    "ImportHint": "Créer un schéma à partir d'un fichier .excalidraw",
+    "ImportInvalid": "Trame : ce fichier n'est pas un schéma Excalidraw valide.",
+    "Imported": "Trame : schéma « {name} » importé.",
+    "ExportMissing": "Trame : {count} image(s) introuvable(s), absente(s) de l'export.",
+    "ImageNotStored": "Trame : l'image n'a pas pu être rangée dans les fichiers de Foundry ; elle reste dans le schéma.",
+    "UseImport": "Trame : pour reprendre un fichier .excalidraw, utilisez « Importer » dans la liste des schémas."
   },
   "TYPES": {
     "JournalEntryPage": {

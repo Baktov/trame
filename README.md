@@ -21,7 +21,10 @@ Collaborative boards and mind maps for [Foundry VTT](https://foundryvtt.com), ba
 - Arrange button: automatically lays out elements linked by arrows as a vertical tree, a
   horizontal tree or a mind map (whole board, or around the selected element). Ctrl+Z undoes it.
 
-Later: image storage in the Foundry data folder, import / export.
+- Images pasted or dropped on a board are stored as files in the world folder
+  (`worlds/<world>/trame`), not inside the board. Players without upload permission go through
+  the GM.
+- Export a board as an `.excalidraw` file (opens on excalidraw.com), import one as a new board.
 
 ## Compatibility
 

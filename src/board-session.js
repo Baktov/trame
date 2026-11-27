@@ -2,6 +2,8 @@ import { CaptureUpdateAction, reconcileElements, restoreElements } from "@excali
 import { emitCollab, sessions } from "./collab-bus.js";
 import { DELETED_TTL, POINTER_DELAY, SAVE_DELAY, SEND_DELAY } from "./constants.js";
 import { LOCK_FILE, LOCK_FILE_ID, PERMISSION_HOOKS, hiddenGroups, isHidden, maskElement } from "./mask.js";
+import { requestGM } from "./boards.js";
+import { canStore, isDataURL, mimeFromPath, storeImage } from "./files.js";
 
 /** Somme des versions des éléments : change à chaque modification réelle de la scène. */
 function sceneSignature(elements) {
@@ -58,6 +60,8 @@ export class BoardSession {
     this.permissionHooks = [];
     /** Éléments masqués chez cet utilisateur : id → élément d'origine (celui qu'on partage). */
     this.originals = new Map();
+    /** Images en cours d'envoi dans les données de Foundry : id → promesse. */
+    this.uploads = new Map();
   }
 
   /* -------------------------------------------- */
@@ -132,10 +136,17 @@ export class BoardSession {
   };
 
   /** Toute modification de l'état d'Excalidraw (scène, sélection, vue...). */
-  onChange = (elements, appState) => {
+  onChange = (elements, appState, files) => {
     if (this.closed || !this.api) return;
     // Premier appel : la scène de départ est chargée, on annonce sa présence.
     if (!this.started) this.#start();
+
+    // Image collée ou déposée ici : rangée en fichier dans les données de Foundry.
+    if (files && canEdit(this.page, game.user)) {
+      for (const [id, file] of Object.entries(files)) {
+        if (id !== LOCK_FILE_ID && !this.knownFiles.has(id) && !this.uploads.has(id) && canStore(file)) this.#storeFile(file);
+      }
+    }
 
     const bgChanged = appState.viewBackgroundColor !== this.background;
     const signature = sceneSignature(elements);
@@ -179,6 +190,47 @@ export class BoardSession {
       })]);
     }
     emitCollab({ pageUuid: this.uuid, action: "hello" });
+    // Images encore intégrées au schéma (d'avant l'étape 6) : le MJ les range en fichiers.
+    if (game.user.isActiveGM && canEdit(this.page, game.user)) {
+      for (const file of Object.values(this.api.getFiles())) {
+        if (file.id !== LOCK_FILE_ID && canStore(file)) this.#storeFile(file);
+      }
+    }
+  }
+
+  /**
+   * Range une image en fichier, puis remplace son contenu par le chemin du fichier, chez soi et
+   * chez les autres. En cas d'échec, l'image reste intégrée au schéma (et part aux autres telle
+   * quelle).
+   */
+  #storeFile(file) {
+    const promise = (async () => {
+      let path = null;
+      try {
+        path = await storeImage(file, this.page.parent, requestGM);
+      } catch (err) {
+        console.warn("trame | image gardée dans le schéma", err);
+      }
+      this.uploads.delete(file.id);
+      if (this.closed || !this.api) return;
+      const current = this.api.getFiles()[file.id];
+      // Excalidraw ignore un fichier déjà connu : on remplace le contenu en place (l'image déjà
+      // chargée reste affichée).
+      if (path && current) {
+        current.dataURL = path;
+        // Une image passée par le MJ a pu être réduite et changer de format (webp).
+        current.mimeType = mimeFromPath(path) ?? current.mimeType;
+      }
+      if (!path) ui.notifications.warn("TRAME.ImageNotStored", { localize: true });
+      this.knownFiles.add(file.id);
+      if (current && this.peers.size) {
+        emitCollab({ pageUuid: this.uuid, action: "files", files: { [file.id]: { ...current } } });
+      }
+      this.dirty = true;
+      this.#scheduleSave();
+    })();
+    this.uploads.set(file.id, promise);
+    return promise;
   }
 
   /* -------------------------------------------- */
@@ -217,6 +269,8 @@ export class BoardSession {
     const files = {};
     for (const el of elements) {
       if (!el.fileId || !all[el.fileId] || (onlyNew && this.knownFiles.has(el.fileId))) continue;
+      // Image en cours d'envoi : elle partira, en chemin de fichier, une fois rangée.
+      if (onlyNew && this.uploads.has(el.fileId)) continue;
       files[el.fileId] = all[el.fileId];
       this.knownFiles.add(el.fileId);
     }
@@ -245,6 +299,9 @@ export class BoardSession {
         this.#addPeer(userId);
         if (canEdit(this.page, user)) this.#applyRemote(message);
         break;
+      case "files":
+        if (canEdit(this.page, user)) this.#applyRemote({ files: message.files });
+        break;
       case "pointer": {
         const peer = this.#addPeer(userId, false);
         peer.pointer = message.pointer;
@@ -271,9 +328,24 @@ export class BoardSession {
     if (!this.api) return;
     if (files) {
       const known = this.api.getFiles();
-      const added = Object.values(files).filter((f) => !known[f.id]);
-      for (const f of Object.values(files)) this.knownFiles.add(f.id);
+      const added = [];
+      let replaced = false;
+      for (const f of Object.values(files)) {
+        if (!f?.id || f.id === LOCK_FILE_ID) continue;
+        this.knownFiles.add(f.id);
+        const current = known[f.id];
+        if (!current) added.push(f);
+        // Image intégrée devenue fichier chez un autre : on prend le chemin.
+        else if (isDataURL(current.dataURL) && !isDataURL(f.dataURL)) {
+          current.dataURL = f.dataURL;
+          replaced = true;
+        }
+      }
       if (added.length) this.api.addFiles(added);
+      if (added.length || replaced) {
+        this.dirty = true;
+        this.#scheduleSave();
+      }
     }
     const scene = {};
     if (elements?.length) {
@@ -389,7 +461,14 @@ export class BoardSession {
     const elements = all.filter((el) => !el.isDeleted || el.updated > limit);
     // Seules les images encore utilisées par un élément sont gardées.
     const used = new Set(all.filter((el) => el.fileId && !el.isDeleted).map((el) => el.fileId));
-    const files = Object.fromEntries(Object.entries(this.api.getFiles()).filter(([id]) => used.has(id)));
+    // Image en cours d'envoi : on garde ce que la base en a déjà (rien si elle est nouvelle).
+    const stored = page.system.files ?? {};
+    const files = {};
+    for (const [id, file] of Object.entries(this.api.getFiles())) {
+      if (!used.has(id) || id === LOCK_FILE_ID) continue;
+      if (this.uploads.has(id)) { if (stored[id]) files[id] = stored[id]; }
+      else files[id] = file;
+    }
     const background = this.api.getAppState().viewBackgroundColor;
     this.dirty = false;
     try {
@@ -420,6 +499,8 @@ export class BoardSession {
     clearTimeout(this.sendTimer);
     clearTimeout(this.pointerTimer);
     if (save && this.started) this.#sendChanges();
+    // Les images en cours d'envoi sont attendues avant le dernier enregistrement.
+    if (save && this.uploads.size) await Promise.allSettled([...this.uploads.values()]);
     if (save) await this.save();
     this.closed = true;
     clearTimeout(this.saveTimer);

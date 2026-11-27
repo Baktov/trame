@@ -54,7 +54,15 @@
       "Help": "One element selected: everything linked to it is arranged around it. Several: only them. None: the whole board. Ctrl+Z to undo.",
       "NothingToDo": "Trame: no elements linked by arrows to arrange.",
       "Failed": "Trame: arranging failed."
-    }
+    },
+    "Export": "Export (.excalidraw)",
+    "Import": "Import",
+    "ImportHint": "Create a board from an .excalidraw file",
+    "ImportInvalid": "Trame: this file is not a valid Excalidraw board.",
+    "Imported": "Trame: board “{name}” imported.",
+    "ExportMissing": "Trame: {count} image(s) not found, left out of the export.",
+    "ImageNotStored": "Trame: the image could not be stored in Foundry's files; it stays in the board.",
+    "UseImport": "Trame: to load an .excalidraw file, use “Import” in the boards list."
   },
   "TYPES": {
     "JournalEntryPage": {
