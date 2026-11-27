@@ -1,0 +1,25 @@
+{
+  "id": "trame",
+  "title": "Trame",
+  "description": "Collaborative boards and mind maps for Foundry VTT, based on Excalidraw. Players and GM create their own boards, share them read-only or editable, and drop Foundry documents on them.",
+  "version": "0.1.0",
+  "compatibility": {
+    "minimum": "13",
+    "verified": "14"
+  },
+  "authors": [
+    { "name": "Baktov" }
+  ],
+  "esmodules": ["trame.js"],
+  "styles": ["trame.css"],
+  "languages": [
+    { "lang": "en", "name": "English", "path": "lang/en.json" },
+    { "lang": "fr", "name": "Français", "path": "lang/fr.json" }
+  ],
+  "socket": true,
+  "license": "LICENSE",
+  "url": "https://github.com/Baktov/trame",
+  "bugs": "https://github.com/Baktov/trame/issues",
+  "manifest": "https://github.com/Baktov/trame/releases/latest/download/module.json",
+  "download": "https://github.com/Baktov/trame/releases/download/v0.1.0/module.zip"
+}

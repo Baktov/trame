@@ -1,0 +1,33 @@
+# Trame : module Foundry VTT
+
+Schémas et cartes mentales collaboratifs dans Foundry VTT, basés sur Excalidraw (MIT).
+Dépôt public : https://github.com/Baktov/trame — licence MIT.
+
+## Décisions
+- Foundry v13 et v14 (`compatibility.minimum` 13, `verified` 14). Foundry v14 installé sur le PC
+  (`C:\Program Files\Foundry Virtual Tabletop`, données dans `%LOCALAPPDATA%\FoundryVTT`).
+- Excalidraw embarqué via npm (`@excalidraw/excalidraw`), React, assemblé par Vite.
+- Un schéma = un journal Foundry avec un type de page propre au module ; droits natifs :
+  aucun accès / Observateur = lecture / Propriétaire = écriture.
+- Les réglages de droits demandés par un joueur passent par un relais du MJ (socket).
+- Temps réel : diffusion par le socket du module, fusion par version d'élément d'Excalidraw,
+  enregistrement en base par un seul client (MJ).
+- Première version publique = étapes 0 à 4.
+
+## Étapes
+0. Mise en place : dépôt, manifeste, Vite + React, release automatique, monde de test.
+1. Excalidraw dans une fenêtre Foundry, enregistré dans un journal.
+2. Plusieurs schémas, propriétaires, partage lecture / écriture.
+3. Collaboration en temps réel.
+4. Glisser-déposer des éléments de Foundry.
+5. Liens et réorganisation automatique (elkjs ou dagre).
+6. Images en fichiers dans les données de Foundry, import / export.
+7. Finition et publication sur foundryvtt.com.
+
+## Organisation
+- `public/` est copié dans `dist/` (manifeste, traductions) ; `dist/` est le module.
+- `npm run dev` reconstruit `dist/` à chaque changement ; `scripts/lier-foundry.ps1` relie
+  `dist/` au dossier `modules` de Foundry par une jonction.
+- Essais uniquement dans le monde de test `trame-test`, jamais dans un vrai monde.
+- Release : pousser une étiquette `vX.Y.Z` → release en brouillon (module.json + module.zip),
+  publiée à la main après essais et accord de l'utilisateur.
