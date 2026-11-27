@@ -24,6 +24,26 @@ Dépôt public : https://github.com/Baktov/trame — licence MIT.
 6. Images en fichiers dans les données de Foundry, import / export.
 7. Finition et publication sur foundryvtt.com.
 
+## État
+- Étape 0 faite (2026-11-27).
+- Étape 1 faite (2026-11-27) : type de page `trame.board` (`src/board-data.js`), fiche de page
+  avec bouton « Ouvrir le schéma » (`src/board-page-sheet.js`), fenêtre Excalidraw
+  (`src/board-app.js` + `src/BoardEditor.jsx`), bouton « Nouveau schéma » dans l'onglet Journaux,
+  enregistrement 1 s après la dernière modification et à la fermeture, lecture seule sans droit
+  de modification. Excalidraw chargé seulement à l'ouverture d'un schéma (`src/open-board.js`).
+
+## Points d'attention (Excalidraw dans Foundry)
+- Clavier : le conteneur `.excalidraw` porte `data-keyboard-focus` (Foundry ignore alors le
+  clavier) et l'appui des touches ne remonte pas au-delà de l'éditeur. Ne jamais bloquer le
+  relâchement (`keyup`) : Excalidraw l'écoute sur la page (sinon barre d'espace « collée »).
+- Excalidraw mémorise la position de son conteneur : `api.refresh()` à chaque déplacement de la
+  fenêtre (`_onPosition`), sinon les tracés sont décalés.
+- Polices servies par le module (`dist/fonts`, `window.EXCALIDRAW_ASSET_PATH`), sauf Xiaolai
+  (chinois, 13 Mo) laissée au CDN d'Excalidraw.
+- `overrides` dans `package.json` (lodash-es, katex, nanoid) : corrigent les failles des
+  dépendances de l'import Mermaid d'Excalidraw. À revoir à chaque mise à jour d'Excalidraw.
+- Avis « unload is not allowed » dans la console : vient d'Excalidraw, sans effet.
+
 ## Organisation
 - `public/` est copié dans `dist/` (manifeste, traductions) ; `dist/` est le module.
 - `npm run dev` reconstruit `dist/` à chaque changement ; `scripts/lier-foundry.ps1` relie

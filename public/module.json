@@ -8,15 +8,34 @@
     "verified": "14"
   },
   "authors": [
-    { "name": "Baktov" }
+    {
+      "name": "Baktov"
+    }
   ],
-  "esmodules": ["trame.js"],
-  "styles": ["trame.css"],
+  "esmodules": [
+    "trame.js"
+  ],
+  "styles": [
+    "trame.css"
+  ],
   "languages": [
-    { "lang": "en", "name": "English", "path": "lang/en.json" },
-    { "lang": "fr", "name": "Français", "path": "lang/fr.json" }
+    {
+      "lang": "en",
+      "name": "English",
+      "path": "lang/en.json"
+    },
+    {
+      "lang": "fr",
+      "name": "Français",
+      "path": "lang/fr.json"
+    }
   ],
   "socket": true,
+  "documentTypes": {
+    "JournalEntryPage": {
+      "board": {}
+    }
+  },
   "license": "LICENSE",
   "url": "https://github.com/Baktov/trame",
   "bugs": "https://github.com/Baktov/trame/issues",

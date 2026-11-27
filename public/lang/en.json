@@ -1,5 +1,16 @@
 {
   "TRAME": {
-    "Ready": "Trame is ready."
+    "Ready": "Trame is ready.",
+    "NewBoard": "New board",
+    "NewBoardName": "New board",
+    "OpenBoard": "Open board",
+    "SheetLabel": "Trame board",
+    "ElementCount": "{count} element(s)",
+    "SaveFailed": "Trame: the board could not be saved."
+  },
+  "TYPES": {
+    "JournalEntryPage": {
+      "trame.board": "Board (Trame)"
+    }
   }
 }

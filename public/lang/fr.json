@@ -1,5 +1,16 @@
 {
   "TRAME": {
-    "Ready": "Trame est prêt."
+    "Ready": "Trame est prêt.",
+    "NewBoard": "Nouveau schéma",
+    "NewBoardName": "Nouveau schéma",
+    "OpenBoard": "Ouvrir le schéma",
+    "SheetLabel": "Schéma Trame",
+    "ElementCount": "{count} élément(s)",
+    "SaveFailed": "Trame : le schéma n'a pas pu être enregistré."
+  },
+  "TYPES": {
+    "JournalEntryPage": {
+      "trame.board": "Schéma (Trame)"
+    }
   }
 }
