@@ -30,9 +30,11 @@ Dépôt public : https://github.com/Baktov/trame — licence MIT.
   `dist/` au dossier `modules` de Foundry par une jonction.
 - Essais uniquement dans le monde de test `trame-test` (système worldbuilding ; utilisateurs
   Gamemaster, Joueur1, Joueur2, sans mot de passe), jamais dans un vrai monde.
-- Lancer Foundry en serveur pour les essais : Foundry v14 demande Node 24 (le PC a Node 22), donc
-  depuis `C:\Program Files\Foundry Virtual Tabletop\resources\app` :
-  `npx -y node@24 main.mjs --dataPath="C:/Users/baktov/AppData/Local/FoundryVTT" --noupdate`.
+- Lancer Foundry en serveur pour les essais (Foundry v14 demande Node 24, installé sur le PC
+  depuis le 2026-11-27), depuis `C:\Program Files\Foundry Virtual Tabletop\resources\app` :
+  `node main.mjs --dataPath="C:/Users/baktov/AppData/Local/FoundryVTT" --noupdate`.
+  Pour l'arrêter, tuer le processus `node` dont la ligne de commande contient `main.mjs`
+  (sinon le dossier de données reste verrouillé).
   Adresse : https://localhost:30000 (certificat `*.fvtt.fr` → avertissement à passer dans le
   navigateur). Le manifeste est lu au démarrage du serveur : le relancer après un changement de
   `module.json`. Les styles des modules sont chargés par `@import ... layer(modules)`.
