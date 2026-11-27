@@ -28,6 +28,13 @@ Dépôt public : https://github.com/Baktov/trame — licence MIT.
 - `public/` est copié dans `dist/` (manifeste, traductions) ; `dist/` est le module.
 - `npm run dev` reconstruit `dist/` à chaque changement ; `scripts/lier-foundry.ps1` relie
   `dist/` au dossier `modules` de Foundry par une jonction.
-- Essais uniquement dans le monde de test `trame-test`, jamais dans un vrai monde.
+- Essais uniquement dans le monde de test `trame-test` (système worldbuilding ; utilisateurs
+  Gamemaster, Joueur1, Joueur2, sans mot de passe), jamais dans un vrai monde.
+- Lancer Foundry en serveur pour les essais : Foundry v14 demande Node 24 (le PC a Node 22), donc
+  depuis `C:\Program Files\Foundry Virtual Tabletop\resources\app` :
+  `npx -y node@24 main.mjs --dataPath="C:/Users/baktov/AppData/Local/FoundryVTT" --noupdate`.
+  Adresse : https://localhost:30000 (certificat `*.fvtt.fr` → avertissement à passer dans le
+  navigateur). Le manifeste est lu au démarrage du serveur : le relancer après un changement de
+  `module.json`. Les styles des modules sont chargés par `@import ... layer(modules)`.
 - Release : pousser une étiquette `vX.Y.Z` → release en brouillon (module.json + module.zip),
   publiée à la main après essais et accord de l'utilisateur.
