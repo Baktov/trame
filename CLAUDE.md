@@ -85,8 +85,14 @@ Dépôt public : https://github.com/Baktov/trame — licence MIT.
   (le système worldbuilding ne traduit pas ses sous-types).
 - Le clic sur le lien remet la fenêtre du schéma au premier plan : la fiche ouverte est remontée
   ensuite (`bringToFront` en v2, `bringToTop` pour les fiches v1 de certains systèmes).
-- Le nom et l'image d'une carte sont visibles de tous ceux qui voient le schéma, même sans droit
-  sur le document (le clic, lui, est refusé).
+- Cartes masquées (`src/mask.js`) : un joueur sans droit (LIMITED) sur le document d'une carte
+  voit une carte grise, un cadenas et « Élément caché ». Masquage à l'affichage seulement, chez
+  ce joueur : `BoardSession` garde l'élément d'origine (`originals`) et c'est lui qu'il partage et
+  enregistre ; les éléments masqués sont verrouillés et jamais renvoyés. Démasquage / masquage en
+  direct sur changement d'`ownership` des documents. Document introuvable chez le joueur : masqué.
+  Limite : les vraies données restent lisibles dans la base par un joueur qui fouille la console.
+- Rôle des éléments d'une carte dans `customData.trame.role` (frame, name, type, image) ; le cadre
+  porte `customData.trame.uuid`.
 
 ## Points d'attention (droits et partage)
 - Lecture = OBSERVER, écriture = OWNER, posés sur le journal (la page hérite). Un joueur en

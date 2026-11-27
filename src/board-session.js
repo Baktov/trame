@@ -1,6 +1,7 @@
 import { CaptureUpdateAction, reconcileElements, restoreElements } from "@excalidraw/excalidraw";
 import { emitCollab, sessions } from "./collab-bus.js";
 import { DELETED_TTL, POINTER_DELAY, SAVE_DELAY, SEND_DELAY } from "./constants.js";
+import { LOCK_FILE, LOCK_FILE_ID, PERMISSION_HOOKS, hiddenGroups, isHidden, maskElement } from "./mask.js";
 
 /** Somme des versions des éléments : change à chaque modification réelle de la scène. */
 function sceneSignature(elements) {
@@ -53,7 +54,50 @@ export class BoardSession {
     this.lastPointerSend = 0;
     this.pendingPointer = null;
     this.hookId = null;
+    /** Crochets des changements de droits sur les documents des cartes : [nom, id]. */
+    this.permissionHooks = [];
+    /** Éléments masqués chez cet utilisateur : id → élément d'origine (celui qu'on partage). */
+    this.originals = new Map();
   }
+
+  /* -------------------------------------------- */
+  /*  Cartes masquées                             */
+  /* -------------------------------------------- */
+
+  /**
+   * Prépare des éléments pour l'affichage chez cet utilisateur : les cartes de documents qu'il ne
+   * peut pas voir sont masquées (l'élément d'origine est gardé de côté).
+   * @param {object[]} elements  Éléments à préparer (versions partagées).
+   * @param {object[]} context   Scène complète (versions partagées), pour retrouver les cartes.
+   */
+  #toLocal(elements, context = elements) {
+    const hidden = hiddenGroups(context);
+    const withImage = new Set();
+    for (const el of context) if (el.type === "image" && !el.isDeleted && el.groupIds?.[0]) withImage.add(el.groupIds[0]);
+    return elements.map((el) => {
+      if (isHidden(el, hidden)) {
+        this.originals.set(el.id, el);
+        return maskElement(el, withImage.has(el.groupIds[0]));
+      }
+      this.originals.delete(el.id);
+      return el;
+    });
+  }
+
+  /** Version partagée d'un élément (l'élément d'origine s'il est masqué chez cet utilisateur). */
+  #toShared(el) {
+    return this.originals.get(el.id) ?? el;
+  }
+
+  /** Les droits sur un document ont changé : masque ou démasque les cartes concernées. */
+  #refreshMasks = () => {
+    if (!this.api || this.closed) return;
+    const before = new Set(this.originals.keys());
+    const shared = this.api.getSceneElementsIncludingDeleted().map((el) => this.#toShared(el));
+    const local = this.#toLocal(shared);
+    const changed = before.size !== this.originals.size || [...before].some((id) => !this.originals.has(id));
+    if (changed) this.api.updateScene({ elements: local, captureUpdate: CaptureUpdateAction.NEVER });
+  };
 
   /* -------------------------------------------- */
   /*  Branchement sur Excalidraw                  */
@@ -67,8 +111,8 @@ export class BoardSession {
     for (const id of Object.keys(files)) this.knownFiles.add(id);
     this.background = viewBackgroundColor;
     return {
-      elements: foundry.utils.deepClone(elements),
-      files: foundry.utils.deepClone(files),
+      elements: this.#toLocal(foundry.utils.deepClone(elements)),
+      files: { ...foundry.utils.deepClone(files), [LOCK_FILE_ID]: LOCK_FILE },
       appState: { viewBackgroundColor },
       scrollToContent: true,
     };
@@ -120,6 +164,11 @@ export class BoardSession {
     this.started = true;
     sessions.set(this.uuid, this);
     this.hookId = Hooks.on("updateJournalEntryPage", this.#onPageUpdate);
+    for (const hook of PERMISSION_HOOKS) {
+      this.permissionHooks.push([hook, Hooks.on(hook, (doc, changes) => {
+        if ("ownership" in changes) this.#refreshMasks();
+      })]);
+    }
     emitCollab({ pageUuid: this.uuid, action: "hello" });
   }
 
@@ -140,11 +189,13 @@ export class BoardSession {
   /** Envoie aux autres les éléments modifiés depuis le dernier envoi. */
   #sendChanges() {
     if (!this.api || !canEdit(this.page, game.user)) return;
-    const elements = this.api.getSceneElementsIncludingDeleted()
+    const changed = this.api.getSceneElementsIncludingDeleted()
       .filter((el) => (this.knownVersions.get(el.id) ?? -1) < el.version);
     const background = this.api.getAppState().viewBackgroundColor;
     const bgChanged = background !== this.background;
-    for (const el of elements) this.knownVersions.set(el.id, el.version);
+    for (const el of changed) this.knownVersions.set(el.id, el.version);
+    // Une carte masquée n'est jamais renvoyée : ce joueur n'en a que la version masquée.
+    const elements = changed.filter((el) => !this.originals.has(el.id));
     this.background = background;
     if (!this.peers.size || (!elements.length && !bgChanged)) return;
     const files = this.#filesFor(elements, true);
@@ -202,7 +253,7 @@ export class BoardSession {
   /** Scène complète (pour un nouvel arrivant), seulement si on peut modifier le schéma. */
   #fullScene() {
     if (!this.api || !canEdit(this.page, game.user)) return {};
-    const elements = this.api.getSceneElementsIncludingDeleted();
+    const elements = this.api.getSceneElementsIncludingDeleted().map((el) => this.#toShared(el));
     return { elements, files: this.#filesFor(elements, false), background: this.api.getAppState().viewBackgroundColor };
   }
 
@@ -222,7 +273,11 @@ export class BoardSession {
       for (const el of remote) {
         this.knownVersions.set(el.id, Math.max(this.knownVersions.get(el.id) ?? -1, el.version));
       }
-      scene.elements = reconcileElements(this.api.getSceneElementsIncludingDeleted(), remote, this.api.getAppState());
+      const local = this.api.getSceneElementsIncludingDeleted();
+      const shared = new Map(local.map((el) => [el.id, this.#toShared(el)]));
+      for (const el of remote) shared.set(el.id, el);
+      const prepared = this.#toLocal(remote, [...shared.values()]);
+      scene.elements = reconcileElements(local, prepared, this.api.getAppState());
     }
     if (background && background !== this.api.getAppState().viewBackgroundColor) {
       this.background = background;
@@ -318,7 +373,7 @@ export class BoardSession {
       this.dirty = false;
       return;
     }
-    const all = this.api.getSceneElementsIncludingDeleted();
+    const all = this.api.getSceneElementsIncludingDeleted().map((el) => this.#toShared(el));
     const signature = sceneSignature(all);
     // Les éléments supprimés sont gardés un temps (pour la fusion entre clients), puis oubliés.
     const limit = Date.now() - DELETED_TTL;
@@ -362,6 +417,8 @@ export class BoardSession {
     if (this.started) emitCollab({ pageUuid: this.uuid, action: "bye" });
     if (sessions.get(this.uuid) === this) sessions.delete(this.uuid);
     if (this.hookId !== null) Hooks.off("updateJournalEntryPage", this.hookId);
+    for (const [hook, id] of this.permissionHooks) Hooks.off(hook, id);
+    this.permissionHooks = [];
     this.api = null;
   }
 }

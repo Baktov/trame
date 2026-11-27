@@ -9,6 +9,7 @@
     "DropNotFound": "Trame: element not found (deleted?).",
     "DropUnsupported": "Trame: this kind of element cannot be dropped on a board.",
     "NoAccess": "Trame: you do not have access to this element.",
+    "HiddenElement": "Hidden element",
     "SaveFailed": "Trame: the board could not be saved.",
     "BoardsTitle": "Boards",
     "MyBoards": "My boards",

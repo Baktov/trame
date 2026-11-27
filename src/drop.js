@@ -122,12 +122,12 @@ function buildCard(doc, image, center, appState) {
       link: `@UUID[${doc.uuid}]{${doc.name}}`,
       customData: { [MODULE_ID]: { uuid: doc.uuid, documentName: doc.documentName } },
     },
-    { ...nameSkeleton, x: x + textX, y: textY, groupIds },
-    { ...typeSkeleton, x: x + textX, y: textY + nameEl.height + 2, groupIds },
+    { ...nameSkeleton, x: x + textX, y: textY, groupIds, customData: { [MODULE_ID]: { role: "name" } } },
+    { ...typeSkeleton, x: x + textX, y: textY + nameEl.height + 2, groupIds, customData: { [MODULE_ID]: { role: "type" } } },
   ];
   if (image) {
     skeletons.push({
-      type: "image", fileId: image.id, groupIds,
+      type: "image", fileId: image.id, groupIds, customData: { [MODULE_ID]: { role: "image" } },
       x: x + PAD, y: y + (height - IMAGE_SIZE) / 2, width: IMAGE_SIZE, height: IMAGE_SIZE,
     });
   }

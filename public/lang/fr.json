@@ -9,6 +9,7 @@
     "DropNotFound": "Trame : élément introuvable (supprimé ?).",
     "DropUnsupported": "Trame : ce type d'élément ne peut pas être déposé dans un schéma.",
     "NoAccess": "Trame : vous n'avez pas accès à cet élément.",
+    "HiddenElement": "Élément caché",
     "SaveFailed": "Trame : le schéma n'a pas pu être enregistré.",
     "BoardsTitle": "Schémas",
     "MyBoards": "Mes schémas",

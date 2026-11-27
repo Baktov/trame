@@ -14,6 +14,8 @@ Collaborative boards and mind maps for [Foundry VTT](https://foundryvtt.com), ba
   cards with their picture and name. Click the card's link icon to open the document. Links typed
   by hand as `@UUID[...]` work too, including links to other boards.
 - Link cards with arrows: arrows stay attached when cards are moved.
+- Cards of documents a player cannot see are shown hidden to that player (grey card, padlock,
+  "Hidden element"); they reveal themselves live when the GM grants access.
 - Excalidraw is bundled in the module: no external service.
 
 Later: automatic layout of linked elements (tree, radial mind map), image storage in the
