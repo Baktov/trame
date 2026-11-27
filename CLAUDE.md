@@ -44,6 +44,10 @@ Dépôt public : https://github.com/Baktov/trame — licence MIT.
   laser, enregistrement par le meneur), `src/collab-bus.js` (aiguillage des messages, dans le
   paquet principal). Messages `type: "collab"` : hello, here (réponse avec la scène complète),
   elements, pointer, bye. Déconnexion détectée par le crochet `userConnected`.
+- Étape 4 faite (2026-11-27) : `src/drop.js`. Un document de Foundry glissé dans le schéma
+  devient une carte groupée (rectangle aux couleurs du type, image, nom, type) ; le rectangle porte
+  le lien `@UUID[uuid]{nom}` et `customData.trame.uuid`. Clic sur l'icône de lien (`onLinkOpen`) :
+  fiche, journal à la bonne page, vue de la scène, ou autre schéma. Sans droit : message.
 
 ## Points d'attention (Excalidraw dans Foundry)
 - Clavier : le conteneur `.excalidraw` porte `data-keyboard-focus` (Foundry ignore alors le
@@ -69,6 +73,20 @@ Dépôt public : https://github.com/Baktov/trame — licence MIT.
 - Les images (dataURL) passent par le socket : lourd pour de grosses images, à revoir à l'étape 6.
 - Liste des présents : Excalidraw calcule le nombre de pastilles d'après la largeur ; largeur
   minimale forcée dans `trame.css`, sinon réduite à « +N » à côté du bouton Bibliothèque.
+
+## Points d'attention (glisser-déposer)
+- Le dépôt est intercepté en phase de capture (`onDropCapture`) avant Excalidraw, qui collerait
+  sinon le JSON du glisser ; les fichiers (images du disque) restent à Excalidraw.
+- Les images des cartes ne sont pas copiées : le `dataURL` du fichier Excalidraw est le chemin
+  relatif de l'image dans Foundry (Excalidraw fait juste `img.src = dataURL`). Identifiant de
+  fichier stable par chemin (`trame-<hash>`, sans point : les clés de `system.files` ne doivent
+  pas contenir de point). Icônes génériques `icons/svg/` ignorées.
+- Libellé du type : sous-type du système s'il est traduit (`game.i18n.has`), sinon type de document
+  (le système worldbuilding ne traduit pas ses sous-types).
+- Le clic sur le lien remet la fenêtre du schéma au premier plan : la fiche ouverte est remontée
+  ensuite (`bringToFront` en v2, `bringToTop` pour les fiches v1 de certains systèmes).
+- Le nom et l'image d'une carte sont visibles de tous ceux qui voient le schéma, même sans droit
+  sur le document (le clic, lui, est refusé).
 
 ## Points d'attention (droits et partage)
 - Lecture = OBSERVER, écriture = OWNER, posés sur le journal (la page hérite). Un joueur en

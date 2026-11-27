@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef } from "react";
 import { Excalidraw } from "@excalidraw/excalidraw";
 import "@excalidraw/excalidraw/index.css";
+import { dropDocument, foundryDragData, onLinkOpen } from "./drop.js";
 
 /**
  * Éditeur Excalidraw d'une page « schéma ».
@@ -16,7 +17,9 @@ export function BoardEditor({ session, canEdit, langCode, theme, registerApi }) 
   // Données de départ lues une seule fois : ensuite Excalidraw est la référence.
   const initialData = useMemo(() => session.initialData(), [session]);
 
+  const apiRef = useRef(null);
   const onApi = useCallback((api) => {
+    apiRef.current = api;
     session.attach(api);
     registerApi(api);
   }, [session, registerApi]);
@@ -41,13 +44,31 @@ export function BoardEditor({ session, canEdit, langCode, theme, registerApi }) 
     if (container && !container.contains(document.activeElement)) container.focus({ preventScroll: true });
   }, []);
 
+  // Glisser-déposer d'un document de Foundry (barre latérale, compendium) : intercepté avant
+  // Excalidraw, qui sinon collerait le texte JSON du glisser. Fichiers et images : laissés à
+  // Excalidraw.
+  const onDragOver = useCallback((event) => {
+    if (!event.dataTransfer?.types.includes("text/plain") || event.dataTransfer.types.includes("Files")) return;
+    event.preventDefault();
+    event.dataTransfer.dropEffect = canEdit ? "copy" : "none";
+  }, [canEdit]);
+  const onDrop = useCallback((event) => {
+    const data = foundryDragData(event);
+    if (!data) return;
+    event.preventDefault();
+    event.stopPropagation();
+    if (canEdit && apiRef.current) dropDocument(apiRef.current, data, event);
+  }, [canEdit]);
+
   return (
-    <div ref={rootRef} className="trame-board" onKeyDown={stopKeys} onPointerDownCapture={focusEditor}>
+    <div ref={rootRef} className="trame-board" onKeyDown={stopKeys} onPointerDownCapture={focusEditor}
+      onDragOverCapture={onDragOver} onDropCapture={onDrop}>
       <Excalidraw
         excalidrawAPI={onApi}
         initialData={initialData}
         onChange={session.onChange}
         onPointerUpdate={session.onPointerUpdate}
+        onLinkOpen={onLinkOpen}
         isCollaborating
         autoFocus
         viewModeEnabled={!canEdit}
