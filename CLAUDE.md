@@ -27,6 +27,7 @@ Dépôt public : https://github.com/Baktov/trame — licence MIT.
 
 ## État
 - Version 0.1.0 publiée sur GitHub le 2026-11-28 (étapes 0 à 6).
+- Version 0.1.1 publiée le 2026-11-29 : double-clic sur une carte pour ouvrir l'élément.
 - Publication sur foundryvtt.com reportée (décision du 2026-11-28) : seulement après de nombreux
   essais en vrai ; d'ici là, corrections en 0.1.x sur GitHub.
 - Étape 0 faite (2026-11-27).
