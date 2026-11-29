@@ -142,6 +142,21 @@ function buildCard(doc, image, center, appState) {
  * Clic sur le lien d'un élément : un lien `@UUID[...]` ouvre le document dans Foundry au lieu
  * d'ouvrir un onglet du navigateur.
  */
+/**
+ * Carte (document de Foundry) sous le pointeur, ou null : la plus haute dans l'ordre d'affichage.
+ * @returns {string|null}  UUID du document de la carte.
+ */
+export function cardAt(api, clientX, clientY) {
+  const { x, y } = viewportCoordsToSceneCoords({ clientX, clientY }, api.getAppState());
+  const elements = api.getSceneElements();
+  for (let i = elements.length - 1; i >= 0; i--) {
+    const el = elements[i];
+    const uuid = el.customData?.[MODULE_ID]?.uuid;
+    if (uuid && x >= el.x && x <= el.x + el.width && y >= el.y && y <= el.y + el.height) return uuid;
+  }
+  return null;
+}
+
 export function onLinkOpen(element, event) {
   const uuid = element.customData?.[MODULE_ID]?.uuid ?? element.link?.match(UUID_LINK)?.[1];
   if (!uuid) return;

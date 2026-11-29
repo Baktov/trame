@@ -11,7 +11,8 @@ Collaborative boards and mind maps for [Foundry VTT](https://foundryvtt.com), ba
 - Share a board with everyone or with chosen players, read-only or editable.
 - Real-time collaboration: everyone sees the changes and cursors live.
 - Drag Foundry documents (actors, items, journals, scenes, tables...) onto a board: they become
-  cards with their picture and name. Click the card's link icon to open the document. Links typed
+  cards with their picture and name. Double-click a card to open the document (read-only
+  viewers: a single click); Alt + double-click to edit the card's text. Links typed
   by hand as `@UUID[...]` work too, including links to other boards.
 - Link cards with arrows: arrows stay attached when cards are moved.
 - Cards of documents a player cannot see are shown hidden to that player (grey card, padlock,

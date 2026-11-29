@@ -109,6 +109,12 @@ Dépôt public : https://github.com/Baktov/trame — licence MIT.
   Limite : les vraies données restent lisibles dans la base par un joueur qui fouille la console.
 - Rôle des éléments d'une carte dans `customData.trame.role` (frame, name, type, image) ; le cadre
   porte `customData.trame.uuid`.
+- Ouvrir une carte (0.1.1) : double-clic sur la carte (`onDoubleClickCapture` sur la racine de
+  l'éditeur, avant Excalidraw ; carte trouvée par `cardAt`, boîte du cadre). Alt + double-clic
+  garde le comportement d'Excalidraw (entrer dans le groupe) ; une fois dans le groupe
+  (`editingGroupId`), double-clic ou Entrée modifient le texte. Le menu du clic droit d'Excalidraw
+  n'a pas d'entrée « modifier le texte ». En lecture seule : un clic simple ouvre (ignoré si la
+  souris a bougé, pour ne pas ouvrir à la fin d'un glissé de la vue).
 
 ## Points d'attention (réorganisation)
 - Les éléments déplacés passent par `newElementWith` (nouvelle version) : ils partent aux autres
